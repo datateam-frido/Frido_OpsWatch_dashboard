@@ -77,7 +77,12 @@ body {
 }
 button, select, input { font: inherit; color: inherit; }
 
-.wrap { max-width: 1480px; margin: 0 auto; padding: 20px 16px 48px; }
+/* Page scale: at the browser's default 100% the dashboard renders like 90% zoom, so more fits on
+   screen. TV mode stays full size (read from across the room); print resets it (one-page handover).
+   max-width is divided by the scale so wide screens are still filled edge to edge. */
+:root { --ui-scale: 0.9; }
+.wrap { zoom: var(--ui-scale); max-width: calc(1480px / var(--ui-scale)); margin: 0 auto; padding: 20px 16px 48px; }
+.wrap.tv { zoom: 1; max-width: 1480px; }
 
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .top h1 { margin: 0; font-size: 20px; font-weight: 650; }
@@ -119,6 +124,7 @@ button, select, input { font: inherit; color: inherit; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
+.ms-pop.right { left: auto; right: 0; }
 .ms-search { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 8px; }
 .ms-actions { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 12px; }
 .ms-actions button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 12px; }
@@ -140,7 +146,7 @@ button, select, input { font: inherit; color: inherit; }
 /* wide screens: two even rows of five, so 9–10 tiles never leave one orphan and labels aren't cut */
 @media (min-width: 1100px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .kpi {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
   text-align: left; cursor: pointer;
   display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px;
   min-width: 0;
@@ -169,7 +175,8 @@ button, select, input { font: inherit; color: inherit; }
   .kpis > .kpi:nth-child(5n) .kpi-tip, .kpis > .kpi:nth-child(5n - 1) .kpi-tip { left: auto; right: -1px; }
 }
 .kpi-info:hover .kpi-tip, .kpi:focus-visible .kpi-tip { display: block; }
-.kpi .v { font-size: 26px; font-weight: 650; line-height: 34px; }
+.kpi .v { font-size: 26px; font-weight: 650; line-height: 32px; white-space: nowrap; }
+.kpi .kv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; min-width: 0; }
 .kpi .s { font-size: 12px; color: var(--ink-2); line-height: 16px; }
 .kpi.crit .v { color: var(--crit); }
 .kpi.warn .v { color: var(--warn); }
@@ -305,8 +312,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; color:
 .t-crit { color: var(--crit); }
 
 /* ---------- backlog ageing mini-bar (one hue, darker = older) ---------- */
-.agebar { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-.agebar-track { display: flex; gap: 2px; height: 8px; }
+.agebar { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+.agebar-track { display: flex; gap: 2px; height: 6px; }
 .agebar-track > span { border-radius: 2px; min-width: 3px; }
 .agebar-lab { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11px; color: var(--ink-2); }
 .agebar-lab span { display: inline-flex; align-items: center; gap: 3px; }
@@ -376,7 +383,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; color:
 .strip-miss b.t-crit { color: var(--crit); }
 
 /* ---------- Phase 3: KPI sparkline + "vs yesterday" ---------- */
-.kpi-hist { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 22px; }
+.kpi-hist { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; min-width: 0; }
 .spark { flex: none; overflow: visible; }
 .spark-l { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .spark-now { fill: var(--surface); stroke: var(--accent); stroke-width: 1.8; }
@@ -413,6 +420,7 @@ svg .age4 { fill: var(--crit); }
 
 .handover { display: none; }
 @media print {
+  .wrap { zoom: 1; }
   @page { size: A4; margin: 10mm; }
   body { background: #fff !important; }
   .wrap > *:not(.handover) { display: none !important; }
@@ -574,3 +582,24 @@ svg .age4 { fill: var(--crit); }
 .sk-sub { font-size: 13px; font-weight: 650; margin: 16px 0 6px; }
 .sk-long td { padding: 5px 8px; font-size: 12.5px; cursor: pointer; }
 .sk-long tr:hover td { background: var(--surface-2); }
+/* ---------- header saved views, past-date note, "how it's counted" ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sv-inline { position: relative; }
+.sv-inline .sv-row select, .sv-inline .sv-row input {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
+  color: var(--ink); max-width: 200px; font-size: 12.5px;
+}
+.sv-inline .sv-msg { top: calc(100% + 2px); right: 0; white-space: nowrap; }
+.btn.primary:hover { filter: brightness(1.1); background: var(--accent); }
+.pastnote {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 16px; border-radius: 10px;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--surface); font-size: 13px; color: var(--ink-2);
+}
+.pastnote b { color: var(--ink); }
+details.more { display: inline; }
+details.more > summary { display: inline; cursor: pointer; color: var(--accent); list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: " ▾"; font-size: 0.85em; }
+details.more[open] > summary::after { content: " ▴"; }
+details.more[open] { display: block; margin-top: 4px; }

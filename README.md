@@ -16,7 +16,7 @@ The data comes from Unicommerce sale-order exports. Every view can be filtered b
 
 | Term | Meaning |
 |---|---|
-| **Package (unit)** | Everything is counted per **shipping package** (`Shipping_Package_Code`), not per order or item. Items with no package code yet are grouped into one unit per order and shown as `<order> · no package`. |
+| **Package (unit)** | Everything is counted per **shipping package** (`Shipping_Package_Code`), not per order or item. Items with no package code yet are grouped into one unit per order **and facility**, shown as `<order> · no package`. If an order's no-package items sit at two or more facilities, each facility gets its own unit, `<order> · no package @ <facility code>`, so every unit belongs to exactly one facility (no combined "A, B" facility names). |
 | **Stage** | Where a package is in the processing chain (see §1.1). A package's stage is the **lowest** stage among its items, so it counts as RTS only when all its items are. |
 | **CPT** | The cut-off time by which a package must be RTS. It depends on when the package came in (see §1.2). |
 | **CPT reference time** | The time used to pick the CPT window: normally **`Order_Created`**. For items with **no package yet** whose status is **UNFULFILLABLE, FULFILLABLE or CREATED**, it is the item's **`Updated`** time. The table's "CPT ref. time · basis" column shows which one was used. |
@@ -92,7 +92,7 @@ Each package gets exactly one status. The rules are checked in this order:
 
 ## 3. What each part of the dashboard shows
 
-**Page order, top to bottom:** header and freshness banner → filters → KPI tiles → pendency matrix → Next CPT strip → facility heatmap | breached chart (side by side) → stuck packages | unfulfillable SKUs (side by side) → hourly flow → package details. On phones the side-by-side panels stack.
+**Page order, top to bottom:** header (incl. Saved views and the blue **Upload data** button) and freshness banner → filters → past-date note (only when a date other than today is picked, with **Back to today**) → KPI tiles → pendency matrix → Next CPT strip → facility heatmap | breached chart (side by side) → stuck packages | unfulfillable SKUs (side by side) → hourly flow → package details. On phones the side-by-side panels stack.
 
 **Status is never colour alone:** red cells and tiles also carry ✕, amber ⚠, unverified ?, good ✓, so the page reads the same for colour-blind users and in black-and-white print.
 
@@ -205,11 +205,14 @@ The 60 min window, the 80% ratio and the 95% / 85% colour bands are set in `lib/
 - Per hour of the selected date: **packages in** (bars, by CPT reference time) and **packages reaching RTS** (line, by RTS time, including backlog cleared today).
 - Dotted lines mark the order windows (12:00, 15:00, 19:00); red dashed lines mark the CPTs. Hours after "data last updated" are shaded.
 - Bars standing above the line for several hours = the floor is falling behind.
+- The chart is drawn at its on-screen width and a fixed 220 px height, so it doesn't grow tall on wide screens.
 
 ### 3.4c Stuck packages
 
-- Stuck packages (§3.5) per **facility × stage**, with each facility's total and its **longest wait** (time in stage, to data last updated). Top 12 facilities.
-- Click a number to open the **⏱ Stuck** tab filtered to that facility and stage.
+- Legend with the stuck total per stage (Created, Picking, Picked, Packed (non-serv)); one hue, darker = later stage.
+- One stacked bar per facility (top 12): bar length = stuck packages, split by stage, with the facility's **Stuck** count and **Longest** wait (time in stage, to data last updated).
+- **Waiting longest:** the 8 packages stuck the longest (package, facility, stage, wait).
+- Click a bar segment (facility + stage), a facility name (all its stuck packages) or a package row (its facility + stage) to open the **⏱ Stuck** tab filtered to it.
 
 ### 3.5 Package details table
 
@@ -267,12 +270,13 @@ The 60 min window, the 80% ratio and the 95% / 85% colour bands are set in `lib/
 
   Thresholds: STALE_MINUTES (30) and STALE_CRIT_MINUTES (60).
 - **Loading and empty states:** while the first data loads, grey placeholder tiles show the page's shape. If the filters match nothing, a message says so with a **Clear all filters** button.
-- **Theme** (◐ Auto / ☀ Light / ☾ Dark): Auto follows the computer's setting. The choice is remembered in this browser.
+- **Page scale:** at the browser's normal 100% zoom the pages render at 90% (`--ui-scale` in `app/globals.css`), so more fits on screen. TV mode stays at full size and printing resets it. Ctrl + / Ctrl − still zoom as usual.
+- **Theme** (☾ Dark / ☀ Light / ◐ Auto): **Dark is the default.** Auto follows the computer's setting. The choice is remembered in this browser.
 - **TV mode** opens a wall-screen view (/?tv=1, filters in the link still apply): large type, only the freshness banner, the Next CPT strip and the pendency matrix. It reloads its data every 5 minutes (TV_REFRESH_MINUTES) and right after a new upload. **Exit TV** returns to the normal page.
 - **Trends** link opens the history page (§3.7).
 - **Copy link** copies a link to exactly what you're looking at: date, every filter, the details tab, the selected matrix/heatmap cell and the search. Anyone opening it sees the same view. The address bar also keeps the view as you click (without the date when it's today, so a bookmark always opens today).
 - **Handover** prints a one-page shift handover (A4; choose "Save as PDF" in the print dialog for a file). It uses the current filters and shows the KPIs, the pendency matrix, the top breached facilities and channels, the longest-stuck packages and the most-blocking unfulfillable SKUs. Ctrl+P gives the same page. List lengths: `HANDOVER_LIMITS`.
-- **Saved views** (end of the filter row): pick a named preset to apply its filters, tab, cell and search (the date stays as is). ★ saves the current view under a name (same name = overwrite); 🗑 deletes the selected one. Views belong to the browser that saved them (there are no logins), up to 50 each.
+- **Saved views** (header, left of Copy link): pick a named preset to apply its filters, tab, cell and search (the date stays as is). ★ saves the current view under a name (same name = overwrite); 🗑 deletes the selected one. Views belong to the browser that saved them (there are no logins), up to 50 each.
 
 ### 3.7 Trends page (`/trends`) and history
 

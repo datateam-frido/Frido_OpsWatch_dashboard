@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CPT_SLOTS, FUTURE_TAT_FROM } from "@/lib/config";
 
 const n = (x: number) => x.toLocaleString("en-IN");
-const W = 960;
-const H = 250;
+// The SVG is drawn at its real on-screen width (measured), so it stays H px tall with
+// normal-size text on any screen instead of growing with the page width.
+const H = 220;
 const M = { l: 44, r: 14, t: 26, b: 28 };
-const PW = W - M.l - M.r;
 const PH = H - M.t - M.b;
-const BW = PW / 24;
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 function niceMax(v: number) {
@@ -31,7 +30,18 @@ export default function FlowChart(p: {
   dataHour: number | null; // fractional hour of "data last updated" if it's on this date (null = whole day covered)
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  const max = niceMax(Math.max(1, ...p.inflow, ...p.rts));
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(960);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(360, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const PW = W - M.l - M.r;
+  const BW = PW / 24;
+  const max =niceMax(Math.max(1, ...p.inflow, ...p.rts));
   const y = (v: number) => M.t + PH - (v / max) * PH;
   const x = (h: number) => M.l + h * BW;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((k) => k * max);
@@ -62,7 +72,7 @@ export default function FlowChart(p: {
         <span><i className="sw line" /> Reached RTS</span>
         {p.dataHour != null && <span><i className="sw" style={{ background: "var(--surface-2)", outline: "1px solid var(--line)" }} /> After data last updated</span>}
       </div>
-      <div className="flow" onMouseLeave={() => setHover(null)}>
+      <div className="flow" ref={box} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Hourly packages in versus reaching RTS. ${n(totIn)} in, ${n(totRts)} reached RTS.`}>
           {p.dataHour != null && p.dataHour < 24 && (
             <rect x={x(p.dataHour)} y={M.t} width={Math.max(0, x(24) - x(p.dataHour))} height={PH} className="fl-nodata" />

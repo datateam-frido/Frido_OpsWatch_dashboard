@@ -174,6 +174,7 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
   const ignored = new Set(IGNORED_ITEM_STATUSES);
   const updBasis = new Set(UPDATED_BASIS_STATUSES);
   const units = new Map<string, Unit>();
+  const noPkgFacs = new Map<string, Set<string>>(); // order → facility codes of its no-package items
 
   for (const r of latest.values()) {
     const status = g(r, "Sale_Order_Item_Status");
@@ -204,7 +205,14 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
             ? "B2B"
             : chm.descr;
 
-    const key = pkg ?? `${orderCode} · no package`;
+    // Items without a package group per order AND facility: an order split across two warehouses
+    // is two units, so each facility's counts are its own (final key is set after the loop).
+    const key = pkg ?? `${orderCode} · no package\u0000${facCode}`;
+    if (pkg == null) {
+      const fs = noPkgFacs.get(orderCode) ?? new Set<string>();
+      fs.add(facCode);
+      noPkgFacs.set(orderCode, fs);
+    }
     let u = units.get(key);
     if (!u) {
       u = {
@@ -274,8 +282,17 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
   const out: RawOrder[] = [];
   const dates = new Set<string>();
   const rtsNoTime = new Set<string>();
-  for (const [key, u] of units) {
+  // "<order> · no package", or "<order> · no package @ <facility code>" when the order's
+  // no-package items sit at more than one facility (SQL: same rule in the `orders` CTE).
+  const finalKey = (k: string, u: Unit) => {
+    if (u.pkg != null) return k;
+    const [base, fac] = k.split("\u0000");
+    const order = base.slice(0, -" · no package".length);
+    return (noPkgFacs.get(order)?.size ?? 1) > 1 ? `${base} @ ${fac}` : base;
+  };
+  for (const [rawKey, u] of units) {
     if (!u.ref) continue;
+    const key = finalKey(rawKey, u);
     const cpt = cptOf(u.ref);
     dates.add(cpt.slice(0, 10));
     if (u.stage >= RTS_RANK && !u.rts) rtsNoTime.add(key);

@@ -7,11 +7,12 @@ export const metadata: Metadata = {
 };
 
 // Applies the saved theme (Light / Dark) before the first paint, so the page doesn't flash.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Dark by default (set on <html> below). A saved "light" or "auto" choice overrides it before first paint.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme"),d=document.documentElement;if(t==="light")d.dataset.theme=t;else if(t==="auto")delete d.dataset.theme}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

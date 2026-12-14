@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Multi-select dropdown with search, "Select all (shown)" and "Clear".
@@ -16,7 +16,20 @@ export default function MultiSelect(p: {
   const [q, setQ] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const [alignRight, setAlignRight] = useState(false);
   const id = useId();
+
+  // Keep the popover inside the filter card (and the viewport): if opening to the
+  // right would overflow, anchor it to the button's right edge instead.
+  useLayoutEffect(() => {
+    if (!open || !root.current || !pop.current) return;
+    const box = root.current.closest(".filters")?.getBoundingClientRect();
+    const limit = Math.min(box ? box.right : Infinity, document.documentElement.clientWidth) - 4;
+    const left = root.current.getBoundingClientRect().left;
+    // on-screen width (getBoundingClientRect respects the page's CSS zoom; offsetWidth doesn't)
+    setAlignRight(left + pop.current.getBoundingClientRect().width > limit);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +92,7 @@ export default function MultiSelect(p: {
         </span>
       </button>
       {open && (
-        <div className="ms-pop" role="listbox" aria-multiselectable>
+        <div ref={pop} className={`ms-pop${alignRight ? " right" : ""}`} role="listbox" aria-multiselectable>
           <input
             ref={search}
             className="ms-search"

@@ -16,6 +16,7 @@ const masters: Masters = {
   ]),
   facilities: new Map([
     ["WH1", { name: "Warehouse One", location: "PNQ", ftype: "Regular" }],
+    ["WH2", { name: "Warehouse Two", location: "GGN", ftype: "Regular" }],
     ["STORE1", { name: "Store", location: "PNQ", ftype: "Frido Store" }],
   ]),
 };
@@ -199,6 +200,21 @@ describe("no-package grouping", () => {
     const keys = us.map((u) => u.unit_key).sort();
     expect(keys).toEqual(["ORD1 · no package", "ORD2 · no package", "PKG9"]);
     expect(us.find((u) => u.unit_key === "ORD1 · no package")!.items).toBe(2);
+  });
+
+  it("an order whose no-package items sit at two facilities becomes one unit per facility", () => {
+    const us = units([
+      item({ Shipping_Package_Code: null, Facility: "WH1" }),
+      item({ Shipping_Package_Code: null, Facility: "WH1" }),
+      item({ Shipping_Package_Code: null, Facility: "WH2" }),
+      item({ Shipping_Package_Code: "PKG9", Facility: "WH2" }),
+    ]);
+    const byKey = new Map(us.map((u) => [u.unit_key, u]));
+    expect([...byKey.keys()].sort()).toEqual(["ORD1 · no package @ WH1", "ORD1 · no package @ WH2", "PKG9"]);
+    expect(byKey.get("ORD1 · no package @ WH1")).toMatchObject({ facility: "Warehouse One", items: 2 });
+    expect(byKey.get("ORD1 · no package @ WH2")).toMatchObject({ facility: "Warehouse Two", items: 1 });
+    // no unit carries a joined "A, B" facility any more
+    expect(us.every((u) => !u.facility?.includes(","))).toBe(true);
   });
 });
 

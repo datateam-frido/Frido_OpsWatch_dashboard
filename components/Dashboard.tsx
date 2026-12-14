@@ -642,6 +642,7 @@ export default function Dashboard() {
           )}
           {!tv && (
             <>
+              <SavedViews inline currentQuery={toQuery(view, { withDate: false })} onApply={(q) => applyView(fromQuery(q), { keepDate: true })} />
               <button className="btn" onClick={copyLink} title="Copy a link to exactly this view (date, filters, tab, selection, search)">
                 {copied ? "Link copied ✓" : "Copy link"}
               </button>
@@ -655,7 +656,7 @@ export default function Dashboard() {
                 TV mode
               </a>
               <ThemeToggle />
-              <a className="btn" href="/upload">
+              <a className="btn primary" href="/upload">
                 Upload data
               </a>
               <button className="btn" onClick={() => load(true)} disabled={loading}>
@@ -690,8 +691,20 @@ export default function Dashboard() {
         <button className="btn" onClick={resetFilters} disabled={!activeFilters}>
           Clear all{activeFilters ? ` (${activeFilters})` : ""}
         </button>
-        <SavedViews currentQuery={toQuery(view, { withDate: false })} onApply={(q) => applyView(fromQuery(q), { keepDate: true })} />
       </div>
+      )}
+
+      {data && !isToday && !tv && (
+        <div className="pastnote" role="status">
+          <span>
+            Viewing <b>{fmtDate(data.date)}</b>, {todayStr && data.date > todayStr ? "a future date" : "a past date"}. Live parts (next CPT, at risk, projected to miss, data freshness) only show for today.
+          </span>
+          {todayStr && (
+            <button className="btn" onClick={() => { setDate(todayStr); setCellSel(null); }}>
+              Back to today
+            </button>
+          )}
+        </div>
       )}
 
       {qualityOpen && data?.quality && <DataQualityPanel q={data.quality} onClose={() => setQualityOpen(false)} />}
@@ -833,9 +846,15 @@ export default function Dashboard() {
             <div className="card-head">
               <div>
                 <h2>Pendency by CPT window × status</h2>
-                <p className="hint">
-                  Shipping packages, counted at their lowest item stage; items with no package yet count once per order. Red = CPT passed and not RTS (breached). Amber = CPT within {AT_RISK_MINUTES} min. ⏱ = packages stuck in that stage ({stuckRule}, measured to data last updated). Click a number to list them; click the backlog row&apos;s ▸ to split it by age.
-                </p>
+                <div className="hint">
+                  Click a number to list those packages; click the backlog row&apos;s ▸ to split it by age.{" "}
+                  <details className="more">
+                    <summary>How it&apos;s counted</summary>
+                    Shipping packages, counted at their lowest item stage; items with no package yet count once per order and facility. Red = CPT
+                    passed and not RTS (breached). Amber = CPT within {AT_RISK_MINUTES} min. ⏱ = packages stuck in that stage ({stuckRule}, measured
+                    to data last updated).
+                  </details>
+                </div>
               </div>
             </div>
             <div className="scroll">
@@ -1118,14 +1137,17 @@ function Kpi(p: {
           </span>
         )}
       </div>
-      <div className="v">{typeof p.value === "number" ? p.value.toLocaleString("en-IN") : p.value}</div>
+      {/* value on the left, 7-day trend on the right: one row instead of two */}
+      <div className="kv">
+        <div className="v">{typeof p.value === "number" ? p.value.toLocaleString("en-IN") : p.value}</div>
+        {(p.spark || p.delta) && (
+          <span className="kpi-hist">
+            {p.spark && <Spark points={p.spark} label={p.label} />}
+            {p.delta && <span className={`kpi-delta ${p.delta.tone}`}>{p.delta.text}</span>}
+          </span>
+        )}
+      </div>
       {p.sub && <div className="s">{p.sub}</div>}
-      {(p.spark || p.delta) && (
-        <span className="kpi-hist">
-          {p.spark && <Spark points={p.spark} label={p.label} />}
-          {p.delta && <span className={`kpi-delta ${p.delta.tone}`}>{p.delta.text}</span>}
-        </span>
-      )}
       {p.children}
     </button>
   );
@@ -1162,12 +1184,14 @@ function AgeBar({ counts }: { counts: number[] }) {
         )}
       </span>
       <span className="agebar-lab">
-        {counts.map((v, i) => (
-          <span key={i}>
-            <i className={`age${i + 1}`} />
-            {ageLabel(i + 1)} {fmtN(v)}
-          </span>
-        ))}
+        {counts.map((v, i) =>
+          v ? (
+            <span key={i}>
+              <i className={`age${i + 1}`} />
+              {ageLabel(i + 1)} {fmtN(v)}
+            </span>
+          ) : null,
+        )}
       </span>
     </span>
   );

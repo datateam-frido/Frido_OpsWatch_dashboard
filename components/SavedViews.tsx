@@ -19,7 +19,12 @@ function ownerId(): string {
  * "Saved views" dropdown: pick a named preset to apply its filters, tab, cell and search
  * (not the date), save the current view under a name, or delete the selected one.
  */
-export default function SavedViews(p: { currentQuery: string; onApply: (query: string) => void }) {
+export default function SavedViews(p: {
+  currentQuery: string;
+  onApply: (query: string) => void;
+  /** Compact header version: no visible label, the empty choice reads "Saved views". */
+  inline?: boolean;
+}) {
   const [views, setViews] = useState<View[]>([]);
   const [status, setStatus] = useState<string>("loading");
   const [sel, setSel] = useState("");
@@ -77,8 +82,10 @@ export default function SavedViews(p: { currentQuery: string; onApply: (query: s
   const off = status === "not-set-up" || status === "error";
 
   return (
-    <div className="field saved-views" style={{ flex: "0 1 230px" }}>
-      <label htmlFor="f-view">Saved views</label>
+    <div className={p.inline ? "saved-views sv-inline" : "field saved-views"} style={p.inline ? undefined : { flex: "0 1 230px" }}>
+      <label htmlFor="f-view" className={p.inline ? "sr-only" : undefined}>
+        Saved views
+      </label>
       {naming ? (
         <form
           className="sv-row"
@@ -108,7 +115,9 @@ export default function SavedViews(p: { currentQuery: string; onApply: (query: s
               if (v) p.onApply(v.query);
             }}
           >
-            <option value="">{off ? "Not set up" : views.length ? "Choose…" : "None saved yet"}</option>
+            <option value="">
+              {off ? (p.inline ? "Saved views: not set up" : "Not set up") : p.inline ? (views.length ? "Saved views…" : "Saved views: none yet") : views.length ? "Choose…" : "None saved yet"}
+            </option>
             {views.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}

@@ -125,10 +125,22 @@ items AS (
     AND TRIM(d.Category) NOT IN UNNEST(@excluded_categories)
     AND d.Sale_Order_Item_Status NOT IN UNNEST(@ignored_statuses)
 ),
+items_k AS (
+  -- Unit key (parity with lib/engine.ts): package code; else "<order> · no package", split as
+  -- "<order> · no package @ <facility code>" when the order's no-package items sit at 2+ facilities.
+  SELECT *,
+    COALESCE(pkg_code, IF(n_fac > 1,
+      CONCAT(order_code, ' · no package @ ', facility_code),
+      CONCAT(order_code, ' · no package'))) AS unit_key
+  FROM (
+    SELECT *, COUNT(DISTINCT IF(pkg_code IS NULL, facility_code, NULL)) OVER (PARTITION BY order_code) AS n_fac
+    FROM items
+  )
+),
 orders AS (
-  -- One unit per shipping package; items without a package are grouped per order.
+  -- One unit per shipping package; items without a package are grouped per order and facility.
   SELECT
-    COALESCE(pkg_code, CONCAT(order_code, ' · no package')) AS unit_key,
+    unit_key,
     ANY_VALUE(pkg_code) AS pkg_code,
     STRING_AGG(DISTINCT order_code, ', ') AS order_code,
     STRING_AGG(DISTINCT display_code, ', ') AS display_code,
@@ -156,7 +168,7 @@ orders AS (
     STRING_AGG(DISTINCT item_status, ', ') AS item_statuses,
     STRING_AGG(DISTINCT pkg_status, ', ') AS pkg_statuses,
     ANY_VALUE(courier) AS courier
-  FROM items
+  FROM items_k
   GROUP BY unit_key
 ),
 cpt AS (
@@ -191,7 +203,7 @@ const EXCEL_RE = String.raw`r'(?i)^\d+(\.\d+)?E\+\d+$'`;
 const EXCEL_ROW = `(REGEXP_CONTAINS(IFNULL(Sale_Order_Item_Code, ''), ${EXCEL_RE}) OR REGEXP_CONTAINS(IFNULL(Sale_Order_Code, ''), ${EXCEL_RE}))`;
 const qualityList = (key: string, where: string) => `
   ARRAY(SELECT AS STRUCT k AS key, COUNT(*) AS items, COUNT(DISTINCT u) AS packages
-        FROM (SELECT ${key} AS k, COALESCE(pkg_code, CONCAT(order_code, ' · no package')) AS u FROM items WHERE ${where})
+        FROM (SELECT ${key} AS k, unit_key AS u FROM items_k WHERE ${where})
         GROUP BY k ORDER BY packages DESC, k LIMIT @qlimit)`;
 const QUALITY_COLUMNS = `
   ${qualityList("COALESCE(NULLIF(channel_raw, ''), '(blank)')", "channel_group = 'Unmapped'")} AS unmapped_channels,
