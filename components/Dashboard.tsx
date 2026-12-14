@@ -593,7 +593,7 @@ export default function Dashboard() {
       {data && !tv && <Handover data={data} rows={filtered} cleared={clearedFiltered} filters={filterSummary} />}
       <div className="top">
         <div>
-          <h1 className="brand"><Logo size={tv ? 40 : 28} />Frido Dispatch Pulse</h1>
+          <h1 className="brand"><Logo size={tv ? 40 : 28} />Frido OpsWatch</h1>
           {!tv && <div className="sub">Every package, ready to ship before its cutoff (CPT) · live from the latest Unicommerce upload</div>}
         </div>
         <div className="meta">

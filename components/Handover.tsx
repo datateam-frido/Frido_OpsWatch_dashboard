@@ -70,7 +70,7 @@ function Handover(p: { data: SlaPayload; rows: OrderRow[]; cleared: OrderRow[]; 
     <section className="handover" aria-hidden>
       <header className="ho-head">
         <div>
-          <h1>Shift handover · Frido Dispatch Pulse</h1>
+          <h1>Shift handover · Frido OpsWatch</h1>
           <div>
             CPT date <b>{data.date}</b> · data last updated <b>{short(data.dataUpdatedAt)}</b> · printed <b>{short(data.nowIst)}</b> IST
           </div>

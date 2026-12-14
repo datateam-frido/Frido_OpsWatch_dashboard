@@ -2,7 +2,7 @@
   "name": "frido-pendency-dashboard",
   "version": "0.1.0",
   "private": true,
-  "description": "Frido Dispatch Pulse: CPT / SLA breach and pendency dashboard on Unicommerce sale order data (BigQuery, read-only)",
+  "description": "Frido OpsWatch: CPT / SLA breach and pendency dashboard on Unicommerce sale order data (BigQuery, read-only)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

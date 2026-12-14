@@ -253,7 +253,7 @@ export default function Trends() {
     <div className="wrap">
       <div className="top">
         <div>
-          <h1 className="brand"><Logo />Trends · Frido Dispatch Pulse</h1>
+          <h1 className="brand"><Logo />Trends · Frido OpsWatch</h1>
           <div className="sub">Closed CPT windows from the history saved after each data load · {resp ? `${ddmm(resp.from)} – ${ddmm(resp.to)}` : ""}</div>
         </div>
         <div className="meta">

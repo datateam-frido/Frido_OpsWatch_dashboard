@@ -1,4 +1,4 @@
-# Architecture: Frido Dispatch Pulse
+# Architecture: Frido OpsWatch
 
 Next.js 16 (App Router) + TypeScript, deployed on Vercel. The business rules live in [README.md](../README.md) §1–§2, and their values in `lib/config.ts`.
 

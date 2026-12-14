@@ -165,7 +165,7 @@ export default function Uploader() {
     <div className="wrap up">
       <div className="top">
         <div>
-          <h1>Upload Unicommerce data · Frido Dispatch Pulse</h1>
+          <h1>Upload Unicommerce data · Frido OpsWatch</h1>
           <div className="sub">Drop the Uniware sale-order export here — the dashboard updates within a minute</div>
         </div>
         <div className="meta">

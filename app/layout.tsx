@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Frido Dispatch Pulse",
+  title: "Frido OpsWatch",
   description: "Live view of every package against its dispatch cutoff (CPT): pendency, breaches and what to act on next",
 };
 

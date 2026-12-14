@@ -1,4 +1,4 @@
-# Frido Dispatch Pulse
+# Frido OpsWatch
 
 This dashboard tracks whether warehouse orders are **made ready to ship (RTS) before their courier cut-off time (CPT)**. It shows, at any moment:
 
