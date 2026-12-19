@@ -7,7 +7,7 @@ export function decode(w: SlaWire): SlaPayload {
   const orders = rows.map((r) => {
     const o = Object.fromEntries(WIRE_COLS.map((c, i) => [c, r[i]])) as Record<string, unknown>;
     // CLEARED rows arrive with only the filter fields; give the rest safe defaults
-    for (const k of ["skus", "statuses", "channelRaw", "courier", "facilityCode", "basis"] as const) o[k] ??= "";
+    for (const k of ["skus", "statuses", "channelRaw", "courier", "facilityCode", "basis", "picklist"] as const) o[k] ??= "";
     o.categories ??= [];
     o.subCategories ??= [];
     o.displayCode = (o.displayCode as string | null) ?? o.orderCode;

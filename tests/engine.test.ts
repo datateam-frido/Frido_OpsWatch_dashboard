@@ -218,6 +218,34 @@ describe("no-package grouping", () => {
   });
 });
 
+describe("picklist and item lines (export)", () => {
+  it("picklist = distinct Picklist_Code of the package's items", () => {
+    const us = units([
+      item({ Shipping_Package_Code: "PKG1", Shipping_Package_Status_Code: "PICKING", Picklist_Code: "PK200" }),
+      item({ Shipping_Package_Code: "PKG1", Shipping_Package_Status_Code: "PICKING", Picklist_Code: " PK100 " }),
+      item({ Shipping_Package_Code: "PKG1", Shipping_Package_Status_Code: "PICKING", Picklist_Code: "PK200" }),
+      item({ Shipping_Package_Code: "PKG2", Shipping_Package_Status_Code: "PICKED" }),
+    ]);
+    expect(us.find((u) => u.unit_key === "PKG1")!.picklist).toBe("PK100, PK200");
+    expect(us.find((u) => u.unit_key === "PKG2")!.picklist).toBeNull();
+  });
+
+  it("item lines only for packages with an UNFULFILLABLE item, one per item", () => {
+    const us = units([
+      item({ Shipping_Package_Code: null, Sale_Order_Item_Code: "I2", Item_SKU_Code: "SKU-A", Sale_Order_Item_Status: "UNFULFILLABLE" }),
+      item({ Shipping_Package_Code: null, Sale_Order_Item_Code: "I1", Item_SKU_Code: "SKU-B", Sale_Order_Item_Status: "FULFILLABLE" }),
+      item({ Sale_Order_Code: "ORD2", Shipping_Package_Code: "PKG9" }),
+    ]);
+    const blocked = us.find((u) => u.unit_key === "ORD1 · no package")!;
+    expect(blocked.stage_rank).toBe(0);
+    expect(blocked.item_lines.map((l) => l.split("\u001f"))).toEqual([
+      ["I1", "SKU-B", "Unmapped", "FULFILLABLE"],
+      ["I2", "SKU-A", "Mattress Topper", "UNFULFILLABLE"],
+    ]);
+    expect(us.find((u) => u.unit_key === "PKG9")!.item_lines).toEqual([]);
+  });
+});
+
 /* ---------- scope rules (README §2) ---------- */
 
 describe("scope", () => {

@@ -38,6 +38,9 @@ export interface OrderRow {
   stageRank: number;
   stageUpdatedAt: string | null; // latest Updated among the package's lowest-stage items ("time in stage" starts here)
   blocked: [sku: string, subCategory: string][] | null; // SKUs of the UNFULFILLABLE items (stage 0 only)
+  picklist: string; // Unicommerce Picklist_Code(s), "" if none
+  /** Every item of the package (stage 0 only, for the item-wise export), else null. */
+  lines: [itemCode: string, sku: string, subCategory: string, status: string][] | null;
   statuses: string; // Unicommerce item / package statuses
   courier: string;
   row: RowKey;
@@ -70,6 +73,8 @@ export const WIRE_COLS = [
   "stageRank",
   "stageUpdatedAt",
   "blocked",
+  "picklist",
+  "lines",
   "statuses",
   "courier",
   "row",

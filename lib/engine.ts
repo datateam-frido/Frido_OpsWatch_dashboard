@@ -49,6 +49,10 @@ export interface RawOrder {
   stage_rank: number;
   stage_updated_at: string | null; // latest Updated among the lowest-stage items
   blocked_skus: string[]; // "<sku>\u001f<sub-category>" of UNFULFILLABLE items (unordered)
+  picklist: string | null; // Unicommerce Picklist_Code(s) of the package's items, ", "-joined
+  // Item lines, only for packages at stage 0 (an UNFULFILLABLE item), for the item-wise export:
+  // "<sale order item code>\u001f<sku>\u001f<sub-category>\u001f<item status>", sorted.
+  item_lines: string[];
   item_statuses: string | null;
   pkg_statuses: string | null;
   courier: string | null;
@@ -105,6 +109,8 @@ interface Unit {
   stage: number;
   stageUpd: string | null;
   blocked: Set<string>;
+  picklists: Set<string>;
+  lines: string[];
   rts: string | null;
   tat: string | null;
   itemStatuses: Set<string>;
@@ -235,6 +241,8 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
         stage: 99,
         stageUpd: null,
         blocked: new Set(),
+        picklists: new Set(),
+        lines: [],
         rts: null,
         tat: null,
         itemStatuses: new Set(),
@@ -272,6 +280,9 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
       u.stageUpd = upd;
     } else if (s === u.stage) u.stageUpd = maxS(u.stageUpd, upd);
     if (status === "UNFULFILLABLE") u.blocked.add(`${sku}\u001f${sub}`);
+    const pl = blank(g(r, "Picklist_Code"));
+    if (pl) u.picklists.add(pl);
+    u.lines.push([g(r, "Sale_Order_Item_Code") ?? "", sku, sub, status].join("\u001f"));
     u.rts = maxS(u.rts, g(r, "Invoice_Created") ?? g(r, "Dispatch_Date"));
     u.tat = minS(u.tat, g(r, "Fulfillment_TAT"));
     u.itemStatuses.add(status);
@@ -320,6 +331,8 @@ export function computeUnits(snap: Snapshot, m: Masters): Computed {
       stage_rank: u.stage,
       stage_updated_at: min16(u.stageUpd),
       blocked_skus: [...u.blocked],
+      picklist: join(u.picklists),
+      item_lines: u.stage === 0 ? [...u.lines].sort() : [],
       item_statuses: join(u.itemStatuses),
       pkg_statuses: join(u.pkgStatuses),
       courier: u.courier,

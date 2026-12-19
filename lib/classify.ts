@@ -90,6 +90,14 @@ export function classify(o: RawOrder, date: string, nowMin: number, dataMin: num
     stageRank: Number(o.stage_rank),
     stageUpdatedAt: o.stage_updated_at,
     blocked: Number(o.stage_rank) === 0 ? blockedPairs(o.blocked_skus) : null,
+    picklist: o.picklist ?? "",
+    lines:
+      Number(o.stage_rank) === 0 && o.item_lines?.length
+        ? o.item_lines.map((l) => {
+            const [item = "", sku = "", sub = "", status = ""] = l.split("\u001f");
+            return [item, sku, sub, status];
+          })
+        : null,
     statuses: [o.item_statuses, o.pkg_statuses].filter(Boolean).join(" / "),
     courier: o.courier ?? "",
     row,

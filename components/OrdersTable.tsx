@@ -136,6 +136,20 @@ const COLS: Col[] = [
     cell: (o, c) => (o.stageRank > 0 && o.stageRank < RTS_RANK ? dur(inStageMins(o, c.dataMin)) : ""),
   },
   {
+    id: "picklist",
+    label: "Picklist",
+    sortKey: "picklist",
+    cell: (o) =>
+      o.picklist ? (
+        <span className="codecell">
+          <span className="mono">{o.picklist}</span>
+          <CopyBtn text={o.picklist} what="picklist code" />
+        </span>
+      ) : (
+        <span className="dim">—</span>
+      ),
+  },
+  {
     id: "channel",
     label: "Channel",
     sortKey: "channel",

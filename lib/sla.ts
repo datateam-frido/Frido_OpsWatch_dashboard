@@ -93,6 +93,8 @@ items AS (
     NULLIF(d.Shipping_Package_Status_Code, '') AS pkg_status,
     NULLIF(d.Shipping_Courier, '') AS courier,
     NULLIF(TRIM(d.Shipping_Package_Code), '') AS pkg_code,
+    NULLIF(TRIM(d.Picklist_Code), '') AS picklist,
+    d.Sale_Order_Item_Code AS item_code,
     ${ts("d.Order_Created")} AS created_at,
     -- CPT reference time: no package yet + Unfulfillable/Fulfillable/Created → item Updated; else Order_Created
     IF(NULLIF(TRIM(d.Shipping_Package_Code), '') IS NULL
@@ -163,6 +165,15 @@ orders AS (
     -- SKUs blocking the package: "<sku>\\x1f<sub-category>" of UNFULFILLABLE items
     ARRAY_AGG(DISTINCT IF(item_status = 'UNFULFILLABLE',
       CONCAT(IFNULL(sku, ''), CODE_POINTS_TO_STRING([31]), sub_category), NULL) IGNORE NULLS) AS blocked_skus,
+    STRING_AGG(DISTINCT picklist, ', ' ORDER BY picklist) AS picklist,
+    -- item lines for the item-wise export, only when the package is at stage 0 (an UNFULFILLABLE item):
+    -- "<item code>\\x1f<sku>\\x1f<sub-category>\\x1f<item status>", sorted
+    IF(MIN(stage_rank) = 0,
+      ARRAY_AGG(CONCAT(IFNULL(item_code, ''), CODE_POINTS_TO_STRING([31]), IFNULL(sku, ''), CODE_POINTS_TO_STRING([31]),
+        sub_category, CODE_POINTS_TO_STRING([31]), item_status)
+        ORDER BY CONCAT(IFNULL(item_code, ''), CODE_POINTS_TO_STRING([31]), IFNULL(sku, ''), CODE_POINTS_TO_STRING([31]),
+        sub_category, CODE_POINTS_TO_STRING([31]), item_status)),
+      []) AS item_lines,
     MAX(COALESCE(invoice_at, dispatch_at)) AS rts_proxy_at,
     MIN(tat_at) AS tat_at,
     STRING_AGG(DISTINCT item_status, ', ') AS item_statuses,
@@ -195,7 +206,7 @@ const UNIT_COLUMNS = `
   ${fmt("tat_at")} AS tat_at,
   stage_rank,
   ${fmt("stage_updated_at")} AS stage_updated_at,
-  blocked_skus,
+  blocked_skus, picklist, item_lines,
   item_statuses, pkg_statuses, courier`;
 
 /** Data-quality lists (mirrors `quality` in lib/engine.ts computeUnits). Needs @qlimit. */

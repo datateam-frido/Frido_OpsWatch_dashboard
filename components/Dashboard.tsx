@@ -129,6 +129,7 @@ function downloadCsv(rows: OrderRow[], name: string, dataMin: number) {
     ["CPT Basis", (o) => o.basis],
     ["CPT", (o) => o.cptAt],
     ["Stage", (o) => o.stage],
+    ["Picklist Code", (o) => o.picklist],
     ["Stage Updated At", (o) => o.stageUpdatedAt],
     ["In Stage For (min, to data time)", (o) => (o.stageRank > 0 && o.stageRank < RTS_RANK ? inStageMins(o, dataMin) : null)],
     ["Blocked SKUs", (o) => (o.blocked ?? []).map(([s]) => s).join(" | ")],
@@ -139,11 +140,47 @@ function downloadCsv(rows: OrderRow[], name: string, dataMin: number) {
     ["Unicommerce Status (item / package)", (o) => o.statuses],
     ["Courier", (o) => o.courier],
   ];
+  saveCsv(cols, rows, name);
+}
+
+/** Every listed package has item lines (stage 0 = an UNFULFILLABLE item) → export item-wise. */
+const isItemWise = (rows: OrderRow[]) => rows.length > 0 && rows.every((o) => o.lines?.length);
+
+/**
+ * Item-wise export, one row per sale order item (like Uniware), for the inventory team:
+ * which SKU on which order line is unfulfillable, at which facility.
+ */
+function downloadItemCsv(rows: OrderRow[], name: string) {
+  type Line = { o: OrderRow; item: string; sku: string; sub: string; status: string };
+  const lines: Line[] = rows.flatMap((o) => (o.lines ?? []).map(([item, sku, sub, status]) => ({ o, item, sku, sub, status })));
+  const cols: [string, (l: Line) => string | number | null][] = [
+    ["Sale Order Code", (l) => l.o.orderCode],
+    ["Order", (l) => l.o.displayCode],
+    ["Sale Order Item Code", (l) => l.item],
+    ["Item SKU Code", (l) => l.sku],
+    ["Sub-category", (l) => l.sub],
+    ["Item Status", (l) => l.status],
+    ["Shipping Package Code", (l) => l.o.pkgCode ?? "(no package)"],
+    ["Picklist Code", (l) => l.o.picklist],
+    ["Facility", (l) => l.o.facility],
+    ["Facility Code", (l) => l.o.facilityCode],
+    ["Location", (l) => l.o.location],
+    ["Channel", (l) => l.o.channel],
+    ["Channel Group", (l) => l.o.group],
+    ["Order Created", (l) => l.o.orderCreatedAt],
+    ["CPT", (l) => l.o.cptAt],
+    ["SLA Status", (l) => l.o.state],
+    ["Late By (min)", (l) => l.o.minsLate],
+  ];
+  saveCsv(cols, lines, name);
+}
+
+function saveCsv<T>(cols: [string, (r: T) => string | number | null][], rows: T[], name: string) {
   const esc = (v: unknown) => {
     const s = v == null ? "" : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const csv = [cols.map((c) => c[0]).join(","), ...rows.map((o) => cols.map((c) => esc(c[1](o))).join(","))].join("\n");
+  const csv = [cols.map((c) => c[0]).join(","), ...rows.map((r) => cols.map((c) => esc(c[1](r))).join(","))].join("\n");
   const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
@@ -1095,8 +1132,22 @@ export default function Dashboard() {
                 </span>
               )}
               <span className="dim">{tableRows.length.toLocaleString("en-IN")} packages</span>
-              <button className="btn" onClick={() => downloadCsv(tableRows, `sla-${tab}-${data.date}.csv`, dataMin)} disabled={!tableRows.length}>
-                Export CSV
+              {isItemWise(tableRows) && (
+                <button
+                  className="btn"
+                  onClick={() => downloadItemCsv(tableRows, `sla-${tab}-items-${data.date}.csv`)}
+                  title="One row per order item (SKU, item status, picklist, facility), like the Uniware export, for the inventory team"
+                >
+                  Export items CSV
+                </button>
+              )}
+              <button
+                className="btn"
+                onClick={() => downloadCsv(tableRows, `sla-${tab}-${data.date}.csv`, dataMin)}
+                disabled={!tableRows.length}
+                title="One row per package (includes the picklist code)"
+              >
+                {isItemWise(tableRows) ? "Export packages CSV" : "Export CSV"}
               </button>
                 </>
               }

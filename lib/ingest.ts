@@ -23,6 +23,7 @@ export const UPLOAD_COLS = [
   "Invoice_Created",
   "Dispatch_Date",
   "Fulfillment_TAT",
+  "Picklist_Code", // optional: picklist of Picking / Picked packages, shown in the table and export
 ] as const;
 export type UploadCol = (typeof UPLOAD_COLS)[number];
 

@@ -243,6 +243,7 @@ The 60 min window, the 80% ratio and the 95% / 85% colour bands are set in `lib/
   - CPT
   - Stage
   - **In stage for:** data last updated − the latest `Updated` among the package's lowest-stage items (shown for packages not yet RTS; ⏱ chip when stuck). It is measured to the data time, not "now", because the data can't show whether the package moved since. `Updated` changes on any edit to the item, so this is "time since last touched", a close proxy for time in stage.
+  - **Picklist:** Unicommerce `Picklist Code` of the package's items (filled for Picking / Picked and later packages; copy button). Needs an upload made after this column was added; older uploads show "—".
   - SLA status
   - Late by
   - RTS at
@@ -250,7 +251,8 @@ The 60 min window, the 80% ratio and the 95% / 85% colour bands are set in `lib/
   - Items
   - Unicommerce item / package status
 - **Search** covers package, order, SKU and channel. Click a column header to sort.
-- **Export CSV** downloads **every** package matching the current tab, filters, matrix cell and search, including any columns you've hidden. It adds a few extra columns (raw channel, facility code, CPT basis, stage updated at, minutes in stage, blocked SKUs).
+- **Export CSV** downloads **every** package matching the current tab, filters, matrix cell and search, including any columns you've hidden. It adds a few extra columns (raw channel, facility code, CPT basis, picklist code, stage updated at, minutes in stage, blocked SKUs).
+- **Export items CSV** (item-wise, for the inventory team) appears when every listed package has an unfulfillable item: the **Unfulfillable** tab, or the matrix's Unfulfillable cells. One row per sale order item, like the Uniware export: sale order code, order, sale order item code, item SKU code, sub-category, **item status** (so the UNFULFILLABLE lines can be filtered), package, picklist, facility, location, channel, order created, CPT, SLA status, late by. All items of those packages are included, not only the unfulfillable ones, so the whole order is visible. The package-level file is still there as **Export packages CSV**.
 
 ### 3.6 Header and "Data is … old" banner
 
