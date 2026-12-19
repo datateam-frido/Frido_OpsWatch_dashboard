@@ -142,7 +142,7 @@ const COLS: Col[] = [
     cell: (o) =>
       o.picklist ? (
         <span className="codecell">
-          <span className="mono">{o.picklist}</span>
+          <span className="mono pl" title={o.picklist}>{o.picklist}</span>
           <CopyBtn text={o.picklist} what="picklist code" />
         </span>
       ) : (

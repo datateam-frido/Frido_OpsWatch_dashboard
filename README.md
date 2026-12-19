@@ -243,7 +243,7 @@ The 60 min window, the 80% ratio and the 95% / 85% colour bands are set in `lib/
   - CPT
   - Stage
   - **In stage for:** data last updated − the latest `Updated` among the package's lowest-stage items (shown for packages not yet RTS; ⏱ chip when stuck). It is measured to the data time, not "now", because the data can't show whether the package moved since. `Updated` changes on any edit to the item, so this is "time since last touched", a close proxy for time in stage.
-  - **Picklist:** Unicommerce `Picklist Code` of the package's items (filled for Picking / Picked and later packages; copy button). Needs an upload made after this column was added; older uploads show "—".
+  - **Picklist:** Unicommerce `Picklist Code` of the package's items (filled for Picking / Picked and later packages; copy button). Shown narrow and in regular weight: a long list is cut with "…" — hover for the full list, or the copy button / CSV for all codes. Needs an upload made after this column was added; older uploads show "—".
   - SLA status
   - Late by
   - RTS at

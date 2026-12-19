@@ -482,6 +482,8 @@ svg .age4 { fill: var(--crit); }
 .orders .sku { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 .orders .clip { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 .codecell { display: inline-flex; align-items: center; gap: 4px; }
+/* Picklist: a package can carry many picklists — keep the column narrow and light; full list on hover / copy */
+.codecell .pl { display: inline-block; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: var(--ink-2); vertical-align: middle; }
 .copy { border: 0; background: transparent; color: var(--ink-2); cursor: pointer; padding: 0 3px; border-radius: 4px; font-size: 12px; line-height: 18px; opacity: 0.55; }
 .copy:hover, .copy:focus-visible { opacity: 1; background: var(--muted-bg); color: var(--ink); }
 .copy.ok { opacity: 1; color: var(--good); }
